@@ -2,10 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/admin";
 import { getLang } from "@/lib/i18n-server";
 import type { Lang } from "@/lib/i18n";
-import {
-  getCalendarSidebarImages,
-  getExternalLiturgicalWidgetSettings,
-} from "@/lib/data";
+import { getExternalLiturgicalWidgetSettings } from "@/lib/data";
 import { AdminCalendarClient } from "./AdminCalendarClient";
 import type { AdminCalendarPayload, CalendarExtraRow } from "./calendar-admin-types";
 import { normalizeCalendarLocales } from "./calendar-entity-locales";
@@ -15,6 +12,8 @@ import {
   pickKindListLabel,
 } from "./kind-labels";
 import { normalizeGalleryUrls } from "@/lib/gallery-urls";
+
+const PAGE_SIZE = 10;
 
 type LiturgicalListRow = {
   id: string;
@@ -36,18 +35,24 @@ type LiturgicalListRow = {
 export default async function AdminCalendarPage({
   searchParams,
 }: {
-  searchParams: Promise<{ id?: string; offerTemplate?: string }>;
+  searchParams: Promise<{ id?: string; offerTemplate?: string; page?: string }>;
 }) {
   const profile = await requireStaff();
   const lang = await getLang();
-  const { id: openEventId, offerTemplate: offerTemplateRaw } = await searchParams;
+  const {
+    id: openEventId,
+    offerTemplate: offerTemplateRaw,
+    page: pageRaw,
+  } = await searchParams;
   const offerTemplate =
     offerTemplateRaw && /^[0-9a-f-]{36}$/i.test(offerTemplateRaw) ? offerTemplateRaw : null;
+  const page = Math.max(1, Number.parseInt(pageRaw ?? "1", 10) || 1);
+  const rangeFrom = (page - 1) * PAGE_SIZE;
+  const rangeTo = rangeFrom + PAGE_SIZE - 1;
 
-  const [supabase, externalWidget, sidebarImages] = await Promise.all([
+  const [supabase, externalWidget] = await Promise.all([
     createClient(),
     getExternalLiturgicalWidgetSettings(),
-    getCalendarSidebarImages(),
   ]);
   const i18n =
     "liturgical_event_i18n ( lang, title, explanation, prayer )";
@@ -57,11 +62,11 @@ export default async function AdminCalendarPage({
   const selMin = `id, event_date, kind, recurrence_series_id, created_at, ${i18n}`;
 
   const run = (sel: string) => {
-    let q = supabase.from("liturgical_events").select(sel);
+    let q = supabase.from("liturgical_events").select(sel, { count: "exact" });
     if (profile.role !== "superadmin") {
       q = q.or(`created_by.eq.${profile.id},created_by.is.null`);
     }
-    return q.order("created_at", { ascending: false });
+    return q.order("created_at", { ascending: false }).range(rangeFrom, rangeTo);
   };
 
   const stripRecurrence = (sel: string) => sel.replace("recurrence_series_id, ", "");
@@ -94,7 +99,39 @@ export default async function AdminCalendarPage({
   }
   if (res.error) throw new Error(res.error.message);
 
+  const total = res.count ?? 0;
   const rows = (res.data ?? []) as unknown as LiturgicalListRow[];
+
+  // Для модалки редактирования / шаблона подтянуть событие, если его нет на текущей странице
+  const needIds = [openEventId, offerTemplate].filter(
+    (id): id is string => Boolean(id) && /^[0-9a-f-]{36}$/i.test(id!),
+  );
+  const missingIds = needIds.filter((id) => !rows.some((r) => r.id === id));
+  if (missingIds.length) {
+    const runOne = (sel: string) =>
+      supabase.from("liturgical_events").select(sel).in("id", missingIds);
+    let extra = await runOne(selFull);
+    if (extra.error) {
+      const msg = extra.error.message ?? "";
+      if (msg.includes("schema cache")) {
+        if (msg.includes("gallery_image_urls")) {
+          extra = await runOne(stripGallery(selFull));
+        } else if (msg.includes("recurrence_series_id")) {
+          extra = await runOne(stripRecurrence(selFull));
+        } else if (msg.includes("primary_lang")) {
+          extra = await runOne(selCoverOnly);
+        } else if (msg.includes("cover_image_url")) {
+          extra = await runOne(selPrimaryOnly);
+        } else {
+          extra = await runOne(selMin);
+        }
+      }
+    }
+    if (!extra.error && extra.data?.length) {
+      rows.push(...((extra.data as unknown as LiturgicalListRow[]) ?? []));
+    }
+  }
+
   const eventIds = rows.map((r) => r.id);
 
   const extrasByEvent = new Map<string, CalendarExtraRow[]>();
@@ -174,6 +211,10 @@ export default async function AdminCalendarPage({
     rows: [...(t.liturgical_event_template_rows ?? [])].sort((a, b) => a.sort_idx - b.sort_idx),
   }));
 
+  const pageIds = new Set(
+    ((res.data ?? []) as unknown as LiturgicalListRow[]).map((r) => r.id),
+  );
+
   const items: AdminCalendarPayload[] = rows.map((row) => {
     const pl =
       row.primary_lang && ["ru", "uk", "kk", "en"].includes(row.primary_lang)
@@ -195,16 +236,21 @@ export default async function AdminCalendarPage({
     };
   });
 
+  const listItems = items.filter((i) => pageIds.has(i.id));
+  const focusItems = items.filter((i) => !pageIds.has(i.id));
+
   return (
     <AdminCalendarClient
       lang={lang}
-      items={items}
+      items={listItems}
+      focusItems={focusItems}
       templates={templates}
       kindLabelsBySlug={kindLabelsBySlug}
       initialEventId={openEventId ?? null}
       offerTemplateEventId={offerTemplate}
       externalWidget={externalWidget}
-      sidebarImages={sidebarImages}
+      page={page}
+      total={total}
     />
   );
 }

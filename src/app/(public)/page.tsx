@@ -71,9 +71,6 @@ export default async function HomePage() {
             initialEvents={initialEvents}
             variant="sidebar"
           />
-          {sidebarImages.length > 0 ? (
-            <CalendarSidebarImages lang={lang} blocks={sidebarImages} />
-          ) : null}
           {externalWidgetSrcs.length > 0 ? (
             <div className="flex w-full flex-col items-center gap-2">
               {externalWidgetSrcs.map((src) => (
@@ -93,6 +90,9 @@ export default async function HomePage() {
                 </div>
               ))}
             </div>
+          ) : null}
+          {sidebarImages.length > 0 ? (
+            <CalendarSidebarImages lang={lang} blocks={sidebarImages} />
           ) : null}
         </aside>
       </div>

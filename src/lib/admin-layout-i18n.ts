@@ -13,6 +13,7 @@ const nav: Record<
     home: string;
     news: string;
     calendar: string;
+    calendarImages: string;
     books: string;
     history: string;
     parishes: string;
@@ -28,6 +29,7 @@ const nav: Record<
     home: "Главная",
     news: "Новости",
     calendar: "Календарь",
+    calendarImages: "Изображения под календарём",
     books: "Книги",
     history: "История (текст)",
     parishes: "Приходы Казахстана",
@@ -42,6 +44,7 @@ const nav: Record<
     home: "Головна",
     news: "Новини",
     calendar: "Календар",
+    calendarImages: "Зображення під календарем",
     books: "Книги",
     history: "Історія (текст)",
     parishes: "Парафії Казахстану",
@@ -56,6 +59,7 @@ const nav: Record<
     home: "Басты бет",
     news: "Жаңалықтар",
     calendar: "Күнтізбе",
+    calendarImages: "Күнтізбе астындағы суреттер",
     books: "Кітаптар",
     history: "Тарих (мәтін)",
     parishes: "Қазақстан қауымдары",
@@ -70,6 +74,7 @@ const nav: Record<
     home: "Home",
     news: "News",
     calendar: "Calendar",
+    calendarImages: "Images under calendar",
     books: "Books",
     history: "History (text)",
     parishes: "Kazakhstan parishes",

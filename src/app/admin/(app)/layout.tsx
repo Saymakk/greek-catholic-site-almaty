@@ -44,6 +44,9 @@ export default async function AdminAppLayout({
           <Link href="/admin/calendar" className="text-parish-text hover:text-parish-accent">
             {n.calendar}
           </Link>
+          <Link href="/admin/calendar-images" className="text-parish-text hover:text-parish-accent">
+            {n.calendarImages}
+          </Link>
           <Link href="/admin/books" className="text-parish-text hover:text-parish-accent">
             {n.books}
           </Link>

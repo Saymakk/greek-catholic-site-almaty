@@ -871,6 +871,6 @@ export async function saveCalendarSidebarImagesForm(formData: FormData) {
     summary: String(normalized.length),
   });
   revalidatePath("/");
-  revalidatePath("/admin/calendar");
-  redirect("/admin/calendar?saved=1");
+  revalidatePath("/admin/calendar-images");
+  redirect("/admin/calendar-images?saved=1");
 }

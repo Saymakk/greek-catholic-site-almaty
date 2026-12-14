@@ -93,9 +93,9 @@ export function CalendarSidebarImagesEditor({
   }
 
   return (
-    <section className="mt-10 rounded-xl border border-parish-border bg-parish-surface p-4 shadow-sm sm:p-5">
-      <h2 className="font-display text-lg font-semibold text-parish-text">{c.sidebarImagesTitle}</h2>
-      <p className="mt-1 max-w-2xl text-sm text-parish-muted">{c.sidebarImagesHint}</p>
+    <section className="rounded-xl border border-parish-border bg-parish-surface p-4 shadow-sm sm:p-5">
+      <h1 className="font-display text-2xl text-parish-text">{c.sidebarImagesTitle}</h1>
+      <p className="mt-2 max-w-2xl text-sm text-parish-muted">{c.sidebarImagesHint}</p>
 
       <form action={saveCalendarSidebarImagesForm} className="mt-4 space-y-4">
         <input type="hidden" name="blocks_json" value={blocksJson} readOnly />

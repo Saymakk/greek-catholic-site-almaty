@@ -87,6 +87,13 @@ export function AdminMobileNav({
             {n.calendar}
           </Link>
           <Link
+            href="/admin/calendar-images"
+            className="touch-manipulation rounded-lg px-2 py-3 text-parish-text hover:bg-parish-accent-soft hover:text-parish-accent"
+            onClick={() => setOpen(false)}
+          >
+            {n.calendarImages}
+          </Link>
+          <Link
             href="/admin/books"
             className="touch-manipulation rounded-lg px-2 py-3 text-parish-text hover:bg-parish-accent-soft hover:text-parish-accent"
             onClick={() => setOpen(false)}

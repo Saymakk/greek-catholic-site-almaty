@@ -20,17 +20,20 @@ import { CalendarEventEditForm } from "./CalendarEventEditForm";
 import { TemplateEditDialog } from "./TemplateEditDialog";
 import type { ContentLang } from "../books/book-locales";
 import { normalizeCalendarLocales } from "./calendar-entity-locales";
-import type {
-  CalendarSidebarImageBlock,
-  ExternalLiturgicalWidgetSettings,
-} from "@/lib/data";
+import type { ExternalLiturgicalWidgetSettings } from "@/lib/data";
 import { todayStr } from "@/lib/liturgical-site-dates";
+import { t } from "@/lib/ui-strings";
 import type {
   AdminCalendarPayload,
   CalendarExtraRow,
   CalendarTemplatePayload,
 } from "./calendar-admin-types";
-import { CalendarSidebarImagesEditor } from "./CalendarSidebarImagesEditor";
+
+const ADMIN_CAL_PAGE_SIZE = 10;
+
+function calendarPageHref(page: number): string {
+  return page > 1 ? `/admin/calendar?page=${page}` : "/admin/calendar";
+}
 
 export type { AdminCalendarPayload, CalendarExtraRow, CalendarTemplatePayload } from "./calendar-admin-types";
 
@@ -176,21 +179,26 @@ function CalendarTemplatesListModal({
 export function AdminCalendarClient({
   lang,
   items,
+  focusItems = [],
   templates,
   kindLabelsBySlug,
   initialEventId,
   offerTemplateEventId,
   externalWidget,
-  sidebarImages,
+  page,
+  total,
 }: {
   lang: Lang;
   items: AdminCalendarPayload[];
+  /** События не с текущей страницы — только для открытия модалки / шаблона. */
+  focusItems?: AdminCalendarPayload[];
   templates: CalendarTemplatePayload[];
   kindLabelsBySlug: Record<string, Partial<Record<Lang, string>>>;
   initialEventId: string | null;
   offerTemplateEventId: string | null;
   externalWidget: ExternalLiturgicalWidgetSettings;
-  sidebarImages: CalendarSidebarImageBlock[];
+  page: number;
+  total: number;
 }) {
   const c = adminCalendarScreenCopy(lang);
   const formMsg = adminCalendarFormMsg(lang);
@@ -202,9 +210,14 @@ export function AdminCalendarClient({
   const [editingTemplate, setEditingTemplate] = useState<CalendarTemplatePayload | null>(null);
   const [templatesModalOpen, setTemplatesModalOpen] = useState(false);
 
+  const lookupItems = useMemo(() => [...items, ...focusItems], [items, focusItems]);
+
   const offerEvent = useMemo(
-    () => (offerTemplateEventId ? items.find((x) => x.id === offerTemplateEventId) : undefined),
-    [items, offerTemplateEventId],
+    () =>
+      offerTemplateEventId
+        ? lookupItems.find((x) => x.id === offerTemplateEventId)
+        : undefined,
+    [lookupItems, offerTemplateEventId],
   );
 
   const showOfferTemplate = Boolean(
@@ -213,7 +226,7 @@ export function AdminCalendarClient({
 
   useEffect(() => {
     if (!offerTemplateEventId) return;
-    const ev = items.find((x) => x.id === offerTemplateEventId);
+    const ev = lookupItems.find((x) => x.id === offerTemplateEventId);
     if (!ev) {
       router.replace("/admin/calendar");
       return;
@@ -221,7 +234,7 @@ export function AdminCalendarClient({
     if (!extrasHaveAnyLabel(ev.extras)) {
       router.replace("/admin/calendar");
     }
-  }, [offerTemplateEventId, items, router]);
+  }, [offerTemplateEventId, lookupItems, router]);
 
   function closeDialog() {
     dialogRef.current?.close();
@@ -242,13 +255,13 @@ export function AdminCalendarClient({
 
   useEffect(() => {
     if (!initialEventId) return;
-    const found = items.find((x) => x.id === initialEventId);
+    const found = lookupItems.find((x) => x.id === initialEventId);
     if (found) {
       setMode("edit");
       setActive(found);
       requestAnimationFrame(() => dialogRef.current?.showModal());
     }
-  }, [initialEventId, items]);
+  }, [initialEventId, lookupItems]);
 
   function openAdd() {
     setMode("add");
@@ -380,7 +393,44 @@ export function AdminCalendarClient({
         ))}
       </ul>
 
-      <CalendarSidebarImagesEditor lang={lang} initial={sidebarImages} />
+      {(() => {
+        const totalPages = Math.max(1, Math.ceil(total / ADMIN_CAL_PAGE_SIZE));
+        if (total === 0 || totalPages <= 1) return null;
+        const label = t(lang, "paginationPageOf")
+          .replace("{n}", String(page))
+          .replace("{m}", String(totalPages));
+        const from = (page - 1) * ADMIN_CAL_PAGE_SIZE + 1;
+        const to = Math.min(page * ADMIN_CAL_PAGE_SIZE, total);
+        const btn =
+          "inline-flex min-h-11 items-center justify-center rounded-lg border border-parish-border px-3 py-2 text-sm font-semibold text-parish-accent transition hover:bg-parish-accent-soft sm:min-h-0 sm:py-1.5";
+        const btnDisabled =
+          "inline-flex min-h-11 cursor-not-allowed items-center justify-center rounded-lg border border-parish-border px-3 py-2 text-sm font-semibold opacity-40 sm:min-h-0 sm:py-1.5";
+        return (
+          <nav
+            className="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm font-semibold"
+            aria-label="Pagination"
+          >
+            {page > 1 ? (
+              <Link href={calendarPageHref(page - 1)} className={btn}>
+                {t(lang, "paginationPrev")}
+              </Link>
+            ) : (
+              <span className={btnDisabled}>{t(lang, "paginationPrev")}</span>
+            )}
+            <span className="text-parish-muted">{label}</span>
+            {page < totalPages ? (
+              <Link href={calendarPageHref(page + 1)} className={btn}>
+                {t(lang, "paginationNext")}
+              </Link>
+            ) : (
+              <span className={btnDisabled}>{t(lang, "paginationNext")}</span>
+            )}
+            <span className="w-full text-center text-xs font-medium text-parish-muted/90 sm:w-auto">
+              {from}–{to} / {total}
+            </span>
+          </nav>
+        );
+      })()}
 
       <CalendarTemplatesListModal
         open={templatesModalOpen}
