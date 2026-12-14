@@ -6,6 +6,8 @@ import {
   getScriptureBooksPage,
   getExternalLiturgicalWidgetSettings,
   resolveExternalLiturgicalWidgetSrcs,
+  getCalendarSidebarImages,
+  resolveCalendarSidebarImagesForLang,
   liturgicalGridRangeForSiteNow,
   todayStr,
 } from "@/lib/data";
@@ -15,6 +17,7 @@ import { getSiteUrl } from "@/lib/site-url";
 import { NewsSection } from "@/components/NewsSection";
 import { TodayWithCalendar } from "@/components/TodayWithCalendar";
 import { ScriptureSection } from "@/components/ScriptureSection";
+import { CalendarSidebarImages } from "@/components/CalendarSidebarImages";
 import { t } from "@/lib/ui-strings";
 import { format } from "date-fns";
 
@@ -31,7 +34,7 @@ export default async function HomePage() {
   const today = todayStr();
   const { gridStart, gridEnd } = liturgicalGridRangeForSiteNow();
 
-  const [newsRes, todayPage, todayCount, initialEvents, booksRes, widgetSettings] =
+  const [newsRes, todayPage, todayCount, initialEvents, booksRes, widgetSettings, sidebarRaw] =
     await Promise.all([
       getNewsPage(lang, 1, 200),
       getLiturgicalForDatePage(today, lang, 1, 10),
@@ -43,8 +46,10 @@ export default async function HomePage() {
       ),
       getScriptureBooksPage(lang, 1, 200),
       getExternalLiturgicalWidgetSettings(),
+      getCalendarSidebarImages(),
     ]);
   const externalWidgetSrcs = resolveExternalLiturgicalWidgetSrcs(widgetSettings);
+  const sidebarImages = resolveCalendarSidebarImagesForLang(sidebarRaw, lang);
   const news = newsRes.items;
   const books = booksRes.items;
 
@@ -66,6 +71,9 @@ export default async function HomePage() {
             initialEvents={initialEvents}
             variant="sidebar"
           />
+          {sidebarImages.length > 0 ? (
+            <CalendarSidebarImages lang={lang} blocks={sidebarImages} />
+          ) : null}
           {externalWidgetSrcs.length > 0 ? (
             <div className="flex w-full flex-col items-center gap-2">
               {externalWidgetSrcs.map((src) => (

@@ -74,6 +74,12 @@ const labels: Record<string, Record<Lang, string>> = {
     kk: "Басты беттегі күнтізбе виджетінің баптаулары сақталды",
     en: "Homepage calendar widget settings saved",
   },
+  "liturgical.sidebar_images.save": {
+    ru: "Сохранены изображения под календарём",
+    uk: "Збережено зображення під календарем",
+    kk: "Күнтізбе астындағы суреттер сақталды",
+    en: "Calendar sidebar images saved",
+  },
   "scripture.create": {
     ru: "Добавлена книга",
     uk: "Додано книгу",

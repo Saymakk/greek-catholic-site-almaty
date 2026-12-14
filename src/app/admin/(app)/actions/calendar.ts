@@ -7,10 +7,14 @@ import type { StaffProfile } from "@/lib/admin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { logAdminActivity } from "@/lib/admin-activity-log";
-import { parseExternalLiturgicalWidgetValue } from "@/lib/data";
+import {
+  parseCalendarSidebarImagesValue,
+  parseExternalLiturgicalWidgetValue,
+  type CalendarSidebarImageBlock,
+} from "@/lib/data";
 import { isSchemaCacheMissingColumn } from "@/lib/supabase-column-fallback";
 import { isContentLang, type ContentLang } from "../books/book-locales";
-import { parseHttpImageUrlFromFormData } from "@/lib/admin-image-url";
+import { parseHttpImageUrl, parseHttpImageUrlFromFormData } from "@/lib/admin-image-url";
 import {
   expandLiturgicalRecurrence,
   type LiturgicalRecurrenceFreq,
@@ -765,6 +769,106 @@ export async function saveExternalLiturgicalWidgetForm(formData: FormData) {
     entityType: "site_settings",
     entityId: "external_liturgical_widget",
     summary,
+  });
+  revalidatePath("/");
+  revalidatePath("/admin/calendar");
+  redirect("/admin/calendar?saved=1");
+}
+
+const SIDEBAR_IMAGE_EXT = new Set(["jpg", "jpeg", "png", "webp", "gif", "svg"]);
+const SIDEBAR_IMAGE_MAX_BYTES = 8 * 1024 * 1024;
+
+async function uploadCalendarSidebarImage(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  file: File,
+  blockId: string,
+): Promise<string> {
+  if (!file.type.startsWith("image/")) throw new Error("Нужен файл изображения");
+  if (file.size > SIDEBAR_IMAGE_MAX_BYTES) throw new Error("Файл больше 8 МБ");
+  const extRaw = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const safeExt = SIDEBAR_IMAGE_EXT.has(extRaw) ? extRaw : "jpg";
+  const path = `calendar-sidebar/${blockId}/${Date.now()}_${Math.random().toString(36).slice(2, 9)}.${safeExt}`;
+  const buf = Buffer.from(await file.arrayBuffer());
+  const contentType =
+    file.type && file.type.startsWith("image/")
+      ? file.type
+      : safeExt === "png"
+        ? "image/png"
+        : safeExt === "webp"
+          ? "image/webp"
+          : safeExt === "gif"
+            ? "image/gif"
+            : safeExt === "svg"
+              ? "image/svg+xml"
+              : "image/jpeg";
+  const { error } = await supabase.storage.from("news-images").upload(path, buf, {
+    contentType,
+    upsert: false,
+  });
+  if (error) throw new Error(error.message);
+  const { data } = supabase.storage.from("news-images").getPublicUrl(path);
+  return data.publicUrl;
+}
+
+export async function saveCalendarSidebarImagesForm(formData: FormData) {
+  const profile = await requireStaff();
+  const supabase = await createClient();
+
+  const rawJson = (formData.get("blocks_json") as string)?.trim() ?? "[]";
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson);
+  } catch {
+    throw new Error("Некорректные данные блоков изображений");
+  }
+  if (!Array.isArray(parsed)) throw new Error("Некорректные данные блоков изображений");
+
+  const out: CalendarSidebarImageBlock[] = [];
+  for (const item of parsed) {
+    if (!item || typeof item !== "object") continue;
+    const o = item as Record<string, unknown>;
+    const id = typeof o.id === "string" ? o.id.trim() : "";
+    if (!id) continue;
+
+    const file = formData.get(`image_file_${id}`);
+    let imageUrl: string | null = null;
+    if (file instanceof File && file.size > 0) {
+      imageUrl = await uploadCalendarSidebarImage(supabase, file, id);
+    } else {
+      imageUrl = parseHttpImageUrl(
+        typeof o.image_url === "string" ? o.image_url : "",
+        "Изображение под календарём (URL)",
+      );
+    }
+    if (!imageUrl) continue;
+
+    const block: CalendarSidebarImageBlock = { id, image_url: imageUrl };
+    for (const lang of LANGS) {
+      const top = typeof o[`caption_top_${lang}`] === "string"
+        ? (o[`caption_top_${lang}`] as string).trim()
+        : "";
+      if (top) block[`caption_top_${lang}`] = top;
+      const bottom = typeof o[`caption_bottom_${lang}`] === "string"
+        ? (o[`caption_bottom_${lang}`] as string).trim()
+        : "";
+      if (bottom) block[`caption_bottom_${lang}`] = bottom;
+    }
+    out.push(block);
+  }
+
+  const normalized = parseCalendarSidebarImagesValue(out);
+
+  const { error } = await supabase.from("site_settings").upsert({
+    key: "calendar_sidebar_images",
+    value: normalized,
+  });
+  if (error) throw new Error(error.message);
+
+  await logAdminActivity(supabase, profile, {
+    action: "liturgical.sidebar_images.save",
+    entityType: "site_settings",
+    entityId: "calendar_sidebar_images",
+    summary: String(normalized.length),
   });
   revalidatePath("/");
   revalidatePath("/admin/calendar");

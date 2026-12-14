@@ -130,6 +130,18 @@ export function adminCalendarScreenCopy(lang: Lang) {
       externalWidgetNewJulian: string;
       externalWidgetGregorian: string;
       recurringSeriesBadge: string;
+      sidebarImagesTitle: string;
+      sidebarImagesHint: string;
+      sidebarImagesEmpty: string;
+      sidebarImagesAdd: string;
+      sidebarImagesRemove: string;
+      sidebarImagesSave: string;
+      sidebarCaptionTop: string;
+      sidebarCaptionBottom: string;
+      sidebarImageFile: string;
+      sidebarImageUrl: string;
+      sidebarMoveUp: string;
+      sidebarMoveDown: string;
     }
   > = {
     ru: {
@@ -158,6 +170,19 @@ export function adminCalendarScreenCopy(lang: Lang) {
       externalWidgetNewJulian: "Новоюлианский",
       externalWidgetGregorian: "Григорианский",
       recurringSeriesBadge: "серия",
+      sidebarImagesTitle: "Изображения под календарём",
+      sidebarImagesHint:
+        "Каждый блок — одно изображение с необязательными подписями сверху и снизу. Показываются в правой колонке главной страницы под календарём.",
+      sidebarImagesEmpty: "Пока нет блоков. Добавьте изображение.",
+      sidebarImagesAdd: "Добавить изображение",
+      sidebarImagesRemove: "Убрать блок",
+      sidebarImagesSave: "Сохранить изображения",
+      sidebarCaptionTop: "Подпись сверху",
+      sidebarCaptionBottom: "Подпись снизу",
+      sidebarImageFile: "Файл изображения",
+      sidebarImageUrl: "Или ссылка",
+      sidebarMoveUp: "Выше",
+      sidebarMoveDown: "Ниже",
     },
     uk: {
       title: "Календар",
@@ -185,6 +210,19 @@ export function adminCalendarScreenCopy(lang: Lang) {
       externalWidgetNewJulian: "Новоюліанський",
       externalWidgetGregorian: "Григоріанський",
       recurringSeriesBadge: "серія",
+      sidebarImagesTitle: "Зображення під календарем",
+      sidebarImagesHint:
+        "Кожен блок — одне зображення з необов’язковими підписами зверху і знизу. Показуються в правій колонці головної під календарем.",
+      sidebarImagesEmpty: "Поки немає блоків. Додайте зображення.",
+      sidebarImagesAdd: "Додати зображення",
+      sidebarImagesRemove: "Прибрати блок",
+      sidebarImagesSave: "Зберегти зображення",
+      sidebarCaptionTop: "Підпис зверху",
+      sidebarCaptionBottom: "Підпис знизу",
+      sidebarImageFile: "Файл зображення",
+      sidebarImageUrl: "Або посилання",
+      sidebarMoveUp: "Вище",
+      sidebarMoveDown: "Нижче",
     },
     kk: {
       title: "Күнтізбе",
@@ -212,6 +250,19 @@ export function adminCalendarScreenCopy(lang: Lang) {
       externalWidgetNewJulian: "Жаңа юлиан",
       externalWidgetGregorian: "Григориан",
       recurringSeriesBadge: "қатар",
+      sidebarImagesTitle: "Күнтізбе астындағы суреттер",
+      sidebarImagesHint:
+        "Әр блок — бір сурет, үстінде және астында міндетті емес жазбалармен. Басты беттің оң бағанында күнтізбенің астында көрсетіледі.",
+      sidebarImagesEmpty: "Блоктар жоқ. Сурет қосыңыз.",
+      sidebarImagesAdd: "Сурет қосу",
+      sidebarImagesRemove: "Блокты жою",
+      sidebarImagesSave: "Суреттерді сақтау",
+      sidebarCaptionTop: "Үстіңгі жазба",
+      sidebarCaptionBottom: "Астыңғы жазба",
+      sidebarImageFile: "Сурет файлы",
+      sidebarImageUrl: "Немесе сілтеме",
+      sidebarMoveUp: "Жоғары",
+      sidebarMoveDown: "Төмен",
     },
     en: {
       title: "Calendar",
@@ -239,6 +290,19 @@ export function adminCalendarScreenCopy(lang: Lang) {
       externalWidgetNewJulian: "New Julian",
       externalWidgetGregorian: "Gregorian",
       recurringSeriesBadge: "series",
+      sidebarImagesTitle: "Images under the calendar",
+      sidebarImagesHint:
+        "Each block is one image with optional captions above and below. Shown in the homepage right column under the calendar.",
+      sidebarImagesEmpty: "No blocks yet. Add an image.",
+      sidebarImagesAdd: "Add image",
+      sidebarImagesRemove: "Remove block",
+      sidebarImagesSave: "Save images",
+      sidebarCaptionTop: "Caption above",
+      sidebarCaptionBottom: "Caption below",
+      sidebarImageFile: "Image file",
+      sidebarImageUrl: "Or URL",
+      sidebarMoveUp: "Up",
+      sidebarMoveDown: "Down",
     },
   };
   return d[lang] ?? d.ru;

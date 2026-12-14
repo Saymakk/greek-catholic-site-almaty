@@ -2,7 +2,10 @@ import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/admin";
 import { getLang } from "@/lib/i18n-server";
 import type { Lang } from "@/lib/i18n";
-import { getExternalLiturgicalWidgetSettings } from "@/lib/data";
+import {
+  getCalendarSidebarImages,
+  getExternalLiturgicalWidgetSettings,
+} from "@/lib/data";
 import { AdminCalendarClient } from "./AdminCalendarClient";
 import type { AdminCalendarPayload, CalendarExtraRow } from "./calendar-admin-types";
 import { normalizeCalendarLocales } from "./calendar-entity-locales";
@@ -41,9 +44,10 @@ export default async function AdminCalendarPage({
   const offerTemplate =
     offerTemplateRaw && /^[0-9a-f-]{36}$/i.test(offerTemplateRaw) ? offerTemplateRaw : null;
 
-  const [supabase, externalWidget] = await Promise.all([
+  const [supabase, externalWidget, sidebarImages] = await Promise.all([
     createClient(),
     getExternalLiturgicalWidgetSettings(),
+    getCalendarSidebarImages(),
   ]);
   const i18n =
     "liturgical_event_i18n ( lang, title, explanation, prayer )";
@@ -200,6 +204,7 @@ export default async function AdminCalendarPage({
       initialEventId={openEventId ?? null}
       offerTemplateEventId={offerTemplate}
       externalWidget={externalWidget}
+      sidebarImages={sidebarImages}
     />
   );
 }

@@ -916,6 +916,88 @@ export function resolveExternalLiturgicalWidgetSrcs(
   return out;
 }
 
+/** Один блок: изображение и опциональные подписи сверху/снизу (i18n). */
+export type CalendarSidebarImageBlock = {
+  id: string;
+  image_url: string;
+  caption_top_ru?: string;
+  caption_top_uk?: string;
+  caption_top_kk?: string;
+  caption_top_en?: string;
+  caption_bottom_ru?: string;
+  caption_bottom_uk?: string;
+  caption_bottom_kk?: string;
+  caption_bottom_en?: string;
+};
+
+export type CalendarSidebarImageView = {
+  id: string;
+  imageUrl: string;
+  captionTop: string | null;
+  captionBottom: string | null;
+};
+
+const CAPTION_LANGS = ["ru", "uk", "kk", "en"] as const;
+
+function readCaptionField(
+  o: Record<string, unknown>,
+  base: "caption_top" | "caption_bottom",
+  lang: (typeof CAPTION_LANGS)[number],
+): string | undefined {
+  const v = o[`${base}_${lang}`];
+  if (typeof v !== "string") return undefined;
+  const t = v.trim();
+  return t || undefined;
+}
+
+/** Разбор JSON из site_settings.calendar_sidebar_images. */
+export function parseCalendarSidebarImagesValue(raw: unknown): CalendarSidebarImageBlock[] {
+  if (!Array.isArray(raw)) return [];
+  const out: CalendarSidebarImageBlock[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const o = item as Record<string, unknown>;
+    const image_url = typeof o.image_url === "string" ? o.image_url.trim() : "";
+    if (!/^https?:\/\//i.test(image_url)) continue;
+    const idRaw = typeof o.id === "string" ? o.id.trim() : "";
+    const id = idRaw || `img_${out.length}_${image_url.slice(-24)}`;
+    const block: CalendarSidebarImageBlock = { id, image_url };
+    for (const lang of CAPTION_LANGS) {
+      const top = readCaptionField(o, "caption_top", lang);
+      if (top) block[`caption_top_${lang}`] = top;
+      const bottom = readCaptionField(o, "caption_bottom", lang);
+      if (bottom) block[`caption_bottom_${lang}`] = bottom;
+    }
+    out.push(block);
+  }
+  return out;
+}
+
+export async function getCalendarSidebarImages(): Promise<CalendarSidebarImageBlock[]> {
+  const supabase = createPublicClient();
+  const { data } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", "calendar_sidebar_images")
+    .maybeSingle();
+  return parseCalendarSidebarImagesValue(data?.value);
+}
+
+export function resolveCalendarSidebarImagesForLang(
+  blocks: CalendarSidebarImageBlock[],
+  lang: Lang,
+): CalendarSidebarImageView[] {
+  return blocks.map((b) => {
+    const row = b as unknown as Record<string, string | null | undefined>;
+    return {
+      id: b.id,
+      imageUrl: b.image_url,
+      captionTop: pickLocalized(row, "caption_top", lang),
+      captionBottom: pickLocalized(row, "caption_bottom", lang),
+    };
+  });
+}
+
 function normalizeContactButtons(raw: unknown): FooterContactButton[] {
   if (!Array.isArray(raw)) return [];
   const out: FooterContactButton[] = [];

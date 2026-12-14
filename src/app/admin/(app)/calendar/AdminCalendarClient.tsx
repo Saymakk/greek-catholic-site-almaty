@@ -20,13 +20,17 @@ import { CalendarEventEditForm } from "./CalendarEventEditForm";
 import { TemplateEditDialog } from "./TemplateEditDialog";
 import type { ContentLang } from "../books/book-locales";
 import { normalizeCalendarLocales } from "./calendar-entity-locales";
-import type { ExternalLiturgicalWidgetSettings } from "@/lib/data";
+import type {
+  CalendarSidebarImageBlock,
+  ExternalLiturgicalWidgetSettings,
+} from "@/lib/data";
 import { todayStr } from "@/lib/liturgical-site-dates";
 import type {
   AdminCalendarPayload,
   CalendarExtraRow,
   CalendarTemplatePayload,
 } from "./calendar-admin-types";
+import { CalendarSidebarImagesEditor } from "./CalendarSidebarImagesEditor";
 
 export type { AdminCalendarPayload, CalendarExtraRow, CalendarTemplatePayload } from "./calendar-admin-types";
 
@@ -177,6 +181,7 @@ export function AdminCalendarClient({
   initialEventId,
   offerTemplateEventId,
   externalWidget,
+  sidebarImages,
 }: {
   lang: Lang;
   items: AdminCalendarPayload[];
@@ -185,6 +190,7 @@ export function AdminCalendarClient({
   initialEventId: string | null;
   offerTemplateEventId: string | null;
   externalWidget: ExternalLiturgicalWidgetSettings;
+  sidebarImages: CalendarSidebarImageBlock[];
 }) {
   const c = adminCalendarScreenCopy(lang);
   const formMsg = adminCalendarFormMsg(lang);
@@ -373,6 +379,8 @@ export function AdminCalendarClient({
           </li>
         ))}
       </ul>
+
+      <CalendarSidebarImagesEditor lang={lang} initial={sidebarImages} />
 
       <CalendarTemplatesListModal
         open={templatesModalOpen}

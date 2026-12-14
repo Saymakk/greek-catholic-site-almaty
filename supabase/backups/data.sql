@@ -224,10 +224,10 @@ COPY "auth"."webauthn_credentials" ("id", "user_id", "credential_id", "public_ke
 -- Data for Name: profiles; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY "public"."profiles" ("id", "email", "full_name", "role", "created_at", "can_view_all_objects", "can_edit_all_objects") FROM stdin;
-1f7fb491-43db-4ead-a0ad-31876880e847	vladsarana@gmail.com	\N	superadmin	2026-04-26 18:23:02.716686+00	t	t
-8855aa14-c74e-489e-9bf2-737cc572b5cb	oleh.halushka@gmail.com	Олег Галушка	admin	2026-04-27 03:16:40.845349+00	t	t
-41913d45-2416-4e03-9979-5029f28644e8	oleh.halushka1979@gmail.com	Олег Галушка	admin	2026-04-27 03:17:27.069947+00	t	t
+COPY "public"."profiles" ("id", "email", "full_name", "role", "created_at") FROM stdin;
+1f7fb491-43db-4ead-a0ad-31876880e847	vladsarana@gmail.com	\N	superadmin	2026-04-26 18:23:02.716686+00
+8855aa14-c74e-489e-9bf2-737cc572b5cb	oleh.halushka@gmail.com	Олег Галушка	admin	2026-04-27 03:16:40.845349+00
+41913d45-2416-4e03-9979-5029f28644e8	oleh.halushka1979@gmail.com	Олег Галушка	admin	2026-04-27 03:17:27.069947+00
 \.
 
 
@@ -978,12 +978,8 @@ COPY "public"."telegram_messages" ("id", "chat_id", "tg_message_id", "text", "se
 
 --
 -- Data for Name: buckets; Type: TABLE DATA; Schema: storage; Owner: supabase_storage_admin
+-- Skipped: rows already created by migration 20260405120000_news_cover_storage.sql
 --
-
-COPY "storage"."buckets" ("id", "name", "owner", "created_at", "updated_at", "public", "avif_autodetection", "file_size_limit", "allowed_mime_types", "owner_id", "type") FROM stdin;
-news-images	news-images	\N	2026-04-26 18:17:11.791291+00	2026-04-26 18:17:11.791291+00	t	f	\N	\N	\N	STANDARD
-scripture-books	scripture-books	\N	2026-04-26 18:17:11.791291+00	2026-04-26 18:17:11.791291+00	t	f	\N	\N	\N	STANDARD
-\.
 
 
 --
